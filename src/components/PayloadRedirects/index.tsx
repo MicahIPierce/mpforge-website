@@ -18,7 +18,15 @@ export const PayloadRedirects: React.FC<Props> = async ({ disableNotFound, url }
 
   if (redirectItem) {
     if (redirectItem.to?.url) {
-      redirect(redirectItem.to.url)
+      // Prevent redirect loop by checking if destination is different from current URL
+      const destinationUrl = redirectItem.to.url
+      // Normalize URLs for comparison (remove trailing slashes)
+      const normalizedDestination = destinationUrl.replace(/\/$/, '')
+      const normalizedCurrent = url.replace(/\/$/, '')
+
+      if (normalizedDestination !== normalizedCurrent && destinationUrl !== url) {
+        redirect(redirectItem.to.url)
+      }
     }
 
     let redirectUrl: string
@@ -39,7 +47,15 @@ export const PayloadRedirects: React.FC<Props> = async ({ disableNotFound, url }
       }`
     }
 
-    if (redirectUrl) redirect(redirectUrl)
+    // Prevent redirect loop by checking if destination is different from current URL
+    if (redirectUrl) {
+      const normalizedRedirectUrl = redirectUrl.replace(/\/$/, '')
+      const normalizedCurrent = url.replace(/\/$/, '')
+
+      if (normalizedRedirectUrl !== normalizedCurrent && redirectUrl !== url) {
+        redirect(redirectUrl)
+      }
+    }
   }
 
   if (disableNotFound) return null
